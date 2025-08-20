@@ -71,3 +71,84 @@ INSERT INTO order_details (order_id, product_id, quantity, unit_price, discount)
 (1, 2, 5, 1.20, 0.10),
 (2, 3, 2, 3.00, 0.00),
 (3, 1, 1, 2.50, 0.00);
+
+-- 1. Simple SELECT: Retrieve all columns from customers
+SELECT * FROM customers;
+
+-- 2. Column Selection: Select specific columns (name, email, city)
+SELECT name, email, city FROM customers;
+
+-- 3. WHERE Filtering: Find customers from Lahore
+SELECT * FROM customers WHERE city = 'Lahore';
+
+-- 4. Multiple Conditions: Customers from Pakistan AND registered after 2025-08-01
+SELECT * FROM customers
+WHERE city IN ('Lahore', 'Karachi')
+  AND registration_date > '2025-08-01';
+
+-- 5. ORDER BY: Sort customers by registration date (newest first)
+SELECT * FROM customers
+ORDER BY registration_date DESC;
+
+-- 6. COUNT with GROUP BY: Count customers by city
+SELECT city, COUNT(*) AS customer_count
+FROM customers
+GROUP BY city;
+
+-- 7. SUM with GROUP BY: Total sales by product category
+SELECT c.category_name, SUM(od.quantity * od.unit_price) AS total_sales
+FROM order_details od
+JOIN products p ON od.product_id = p.product_id
+JOIN categories c ON p.category_id = c.category_id
+GROUP BY c.category_name;
+
+-- 8. AVG with GROUP BY: Average order value by customer
+SELECT c.name, AVG(o.total_amount) AS avg_order_value
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+GROUP BY c.name;
+
+-- 9. HAVING Clause: Cities with more than 1 customer
+SELECT city, COUNT(*) AS customer_count
+FROM customers
+GROUP BY city
+HAVING COUNT(*) > 1;
+
+-- 10. MAX/MIN with GROUP BY: Highest and lowest order values by customer
+SELECT c.name,
+       MAX(o.total_amount) AS max_order,
+       MIN(o.total_amount) AS min_order
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+GROUP BY c.name;
+
+-- 11. INNER JOIN: Customer names with their order details
+SELECT c.name, o.order_id, od.product_id, od.quantity, od.unit_price
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_details od ON o.order_id = od.order_id;
+
+-- 12. LEFT JOIN: All customers and their orders (including customers without orders)
+SELECT c.name, o.order_id, o.total_amount
+FROM customers c
+LEFT JOIN orders o ON c.customer_id = o.customer_id;
+
+-- 13. RIGHT JOIN: All products and sales data (including unsold products)
+SELECT p.product_name, od.order_id, od.quantity
+FROM products p
+RIGHT JOIN order_details od ON p.product_id = od.product_id;
+
+-- 14. Multiple JOINs: Customer, order, and product information combined
+SELECT c.name, o.order_date, p.product_name, od.quantity, od.unit_price
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_details od ON o.order_id = od.order_id
+JOIN products p ON od.product_id = p.product_id;
+
+-- 15. Complex Query: Monthly sales report (total sales per month)
+SELECT DATE_TRUNC('month', o.order_date) AS month,
+       SUM(o.total_amount) AS monthly_sales
+FROM orders o
+GROUP BY DATE_TRUNC('month', o.order_date)
+ORDER BY month;
+
